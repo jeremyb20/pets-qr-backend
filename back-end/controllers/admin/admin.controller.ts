@@ -1096,12 +1096,22 @@ const adminCtl: AdminController = {
     }
   },
 
-  forceBirthdayCheck: async (_req: Request, res: Response): Promise<void> => {
+  forceBirthdayCheck: async (req: Request, res: Response): Promise<void> => {
     try {
-      await BirthdayNotificationService.getInstance().forceCheck();
+      const catchUpDays = Number(req.query.catchUpDays);
+      const maxAttempts = Number(req.query.maxAttempts);
+      const retryDelayMs = Number(req.query.retryDelayMs);
+
+      const report = await BirthdayNotificationService.getInstance().forceCheck({
+        ...(Number.isFinite(catchUpDays) ? { catchUpDays } : {}),
+        ...(Number.isFinite(maxAttempts) ? { maxAttempts } : {}),
+        ...(Number.isFinite(retryDelayMs) ? { retryDelayMs } : {}),
+      });
+
       res.status(200).json({
         success: true,
         message: 'Birthday reminder check completed',
+        report,
       });
     } catch (error) {
       console.error('Error forcing birthday check:', error);

@@ -128,6 +128,9 @@ export interface IPet {
   emergencyContacts?: IEmergencyContact[];
   birthdayEmailEnabled?: boolean;
   birthdayEmailLastSentYear?: number | null;
+  birthdayEmailAttempts?: number;
+  birthdayEmailLastAttemptAt?: Date | null;
+  birthdayEmailLastError?: string | null;
   _id: Types.ObjectId;
 }
 

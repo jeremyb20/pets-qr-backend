@@ -65,6 +65,33 @@ export function getDaysUntilNextBirthday(
   return diffDays;
 }
 
+export function getBirthdayOccurrence(
+  birthDate: Date | string,
+  currentDate: Date
+): { date: Date; daysSince: number } {
+  const birth = parseBirthDate(birthDate);
+  const today = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    currentDate.getDate()
+  );
+  const occurrence = new Date(
+    today.getFullYear(),
+    birth.getMonth(),
+    birth.getDate()
+  );
+
+  if (occurrence > today) {
+    occurrence.setFullYear(today.getFullYear() - 1);
+  }
+
+  const daysSince = Math.floor(
+    (today.getTime() - occurrence.getTime()) / (1000 * 60 * 60 * 24)
+  );
+
+  return { date: occurrence, daysSince };
+}
+
 /**
  * Calcula la edad actual de la mascota
  */

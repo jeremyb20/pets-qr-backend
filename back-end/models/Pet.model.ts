@@ -419,6 +419,18 @@ const PetSchema = new Schema<IPet>(
       type: Number,
       default: null,
     },
+    birthdayEmailAttempts: {
+      type: Number,
+      default: 0,
+    },
+    birthdayEmailLastAttemptAt: {
+      type: Date,
+      default: null,
+    },
+    birthdayEmailLastError: {
+      type: String,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -432,6 +444,7 @@ PetSchema.index({ isDigitalIdentificationActive: 1 });
 PetSchema.index({ 'petViewCounter.dateViewed': -1 });
 PetSchema.index({ veterinaryId: 1 });
 PetSchema.index({ registeredByUserId: 1 });
+PetSchema.index({ birthdayEmailEnabled: 1, birthdayEmailLastSentYear: 1 });
 
 // Métodos estáticos para el modelo
 PetSchema.statics.findByOwner = function (
