@@ -132,6 +132,11 @@ interface UserController {
     res: Response,
     next?: NextFunction
   ): Promise<void>;
+  getProductPublishedByCode(
+    req: Request,
+    res: Response,
+    next?: NextFunction
+  ): Promise<void>;
   updatePassword(
     req: Request,
     res: Response,
@@ -2885,6 +2890,38 @@ const userCtl: UserController = {
     try {
       const { id } = req.query;
       const product = await Product.findOne({ productId: Number(id) })
+        .populate({
+          path: 'reviews',
+          options: { sort: { postedAt: -1 } },
+        })
+        .exec();
+
+      if (!product) {
+        res.status(404).json({
+          success: false,
+          message: 'Producto no encontrado',
+        });
+        return;
+      }
+
+      res.json({
+        success: true,
+        payload: product,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  // Obtener un producto publicado por su Codigo
+  getProductPublishedByCode: async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const { code } = req.query;
+      const product = await Product.findOne({ code: code as string })
         .populate({
           path: 'reviews',
           options: { sort: { postedAt: -1 } },

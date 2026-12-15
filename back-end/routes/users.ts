@@ -51,6 +51,7 @@ router.get('/getAllPublishedProductList', userCtl.getAllPublishedProductList);
 router.get('/searchProducts', userCtl.searchProducts);
 
 router.get('/getProductPublishedById', userCtl.getProductPublishedById);
+router.get('/getProductPublishedByCode', userCtl.getProductPublishedByCode);
 
 router.put('/updatePassword', authenticateToken, userCtl.updatePassword);
 
