@@ -110,37 +110,13 @@ app.use('/api/pet', petRoutes);
 app.use('/api/pet-tag', petTagRoutes);
 app.use('/api/veterinary', veterinaryRoutes);
 
-// 2. Servir archivos estáticos para el frontend (SOLO si existe)
-app.use(express.static(path.join(__dirname, '../dist/plaquitas-cr')));
-
-// 3. Ruta catch-all para SPA (PERO EXCLUYENDO /api/)
-app.get('/*path', (req: Request, res: Response, next: NextFunction): void => {
-  // EXCLUIR rutas que empiecen con /api/
+// 2. Catch-all: el frontend corre en servidor separado (Next.js)
+app.get('/*path', (req: Request, res: Response): void => {
   if (req.path.startsWith('/api/')) {
-    console.log(`❌ API route not found: ${req.path}`);
-    res.status(404).json({
-      success: false,
-      message: 'API endpoint not found',
-      path: req.path,
-    });
+    res.status(404).json({ success: false, message: 'API endpoint not found', path: req.path });
     return;
   }
-
-  // Si no es una ruta de API, intentar servir el SPA
-  const spaPath = path.join(__dirname, '../dist/plaquitas-cr/index.html');
-
-  // Verificar si el archivo existe antes de enviarlo
-  const fs = require('fs');
-  if (fs.existsSync(spaPath)) {
-    res.sendFile(spaPath);
-  } else {
-    console.log(`❌ SPA file not found: ${spaPath}`);
-    res.status(404).json({
-      success: false,
-      message: 'SPA file not found',
-      path: req.path,
-    });
-  }
+  res.status(404).json({ success: false, message: 'Not found' });
 });
 
 // Inicializar el programador de notificaciones
