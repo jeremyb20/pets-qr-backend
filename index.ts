@@ -55,6 +55,18 @@ const startServer = async (): Promise<void> => {
         `🔗 Health check: http://localhost:${port}/api/public/health`
       );
       console.log('──────────────────────────────────────────────');
+
+      // Keep-alive para Fly.io: evita que la máquina se pause y pierda los cron jobs
+      if (process.env.NODE_ENV === 'production' && process.env.APP_URL) {
+        setInterval(async () => {
+          try {
+            await fetch(`${process.env.APP_URL}/api/public/health`);
+          } catch (_) {
+            // silencioso, solo es un ping
+          }
+        }, 9 * 60 * 1000); // cada 9 minutos (umbral de pausa ~10 min)
+        console.log(`❤️  Keep-alive activo → ${process.env.APP_URL}/api/public/health`);
+      }
     });
 
     // Manejo graceful de shutdown

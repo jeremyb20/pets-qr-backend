@@ -27,16 +27,24 @@ class BirthdayNotificationService {
 
   private init(): void {
     const timezone = process.env.TZ || 'America/Costa_Rica';
+    // Ejecutar a las 8am, 8:30am y 9am por si Fly.io pausa la máquina
     cron.schedule('0 8 * * *', this.checkBirthdays.bind(this), { timezone });
+    cron.schedule('30 8 * * *', this.checkBirthdays.bind(this), { timezone });
+    cron.schedule('0 9 * * *', this.checkBirthdays.bind(this), { timezone });
     console.log(
-      `✅ Birthday Notification Service initialized (08:00 ${timezone})`
+      `✅ Birthday Notification Service initialized (08:00/08:30/09:00 ${timezone})`
     );
   }
 
   private async checkBirthdays(): Promise<void> {
     try {
-      const now = new Date();
+      // Usar fecha en hora Costa Rica explícitamente para evitar desfase UTC
+      const nowCR = new Date(
+        new Date().toLocaleString('en-US', { timeZone: 'America/Costa_Rica' })
+      );
+      const now = nowCR;
       const currentYear = now.getFullYear();
+      console.log(`🎂 checkBirthdays ejecutado: ${now.toISOString()} (CR local)`);
 
       const pets = await Pet.find({
         birthdayEmailEnabled: true,
@@ -59,6 +67,7 @@ class BirthdayNotificationService {
         if (isNaN(birthDate.getTime())) continue;
 
         const daysUntil = getDaysUntilNextBirthday(birthDate, now);
+        console.log(`  → ${(pet as any).petName}: daysUntil=${daysUntil}`);
         if (daysUntil !== 0) continue;
 
         const age = calculateAge(birthDate, now);

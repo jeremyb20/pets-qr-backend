@@ -50,9 +50,42 @@ class MedicalNotificationService {
   private async checkUpcomingMedicalEvents(): Promise<void> {
     try {
       const now = new Date();
+      const maxFutureDays = 30;
+      const maxFutureDate = new Date(
+        now.getTime() + maxFutureDays * 24 * 3600 * 1000
+      );
 
-      // Buscar todas las mascotas con sus owners poblados
-      const pets = await Pet.find().populate('owner').lean();
+      // Solo mascotas con eventos médicos próximos en los próximos 30 días
+      const pets = await Pet.find({
+        $or: [
+          {
+            'medicalRecord.vaccines': {
+              $elemMatch: {
+                emailNotificationEnabled: true,
+                nextVaccineDate: { $gte: now, $lte: maxFutureDate },
+              },
+            },
+          },
+          {
+            'medicalRecord.deworming': {
+              $elemMatch: {
+                emailNotificationEnabled: true,
+                nextDewormingDate: { $gte: now, $lte: maxFutureDate },
+              },
+            },
+          },
+          {
+            'medicalRecord.datesOfMedicalVisits': {
+              $elemMatch: {
+                emailNotificationEnabled: true,
+                visitDate: { $gte: now, $lte: maxFutureDate },
+              },
+            },
+          },
+        ],
+      })
+        .populate('owner')
+        .lean();
 
       console.log(
         `🔍 Verificando eventos médicos para ${pets.length} mascotas`
