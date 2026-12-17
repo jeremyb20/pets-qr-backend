@@ -11,6 +11,7 @@ import {
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import { randomUUID } from 'crypto';
+import sharp from 'sharp';
 import 'dotenv/config';
 
 // ============================================
@@ -73,6 +74,18 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/svg+xml': 'svg',
   'image/bmp': 'bmp',
   'image/tiff': 'tiff',
+};
+
+const SKIP_CONVERSION = new Set(['gif', 'svg', 'avif', 'webp']);
+
+/** Convierte el buffer a webp si el formato lo permite. */
+const toWebp = async (
+  buffer: Buffer,
+  ext: string
+): Promise<{ buffer: Buffer; ext: string; contentType: string }> => {
+  if (SKIP_CONVERSION.has(ext)) return { buffer, ext, contentType: `image/${ext === 'svg' ? 'svg+xml' : ext}` };
+  const converted = await sharp(buffer).webp({ quality: 82 }).toBuffer();
+  return { buffer: converted, ext: 'webp', contentType: 'image/webp' };
 };
 
 /** Detecta el tipo de imagen por firma de bytes (magic numbers). */
@@ -189,10 +202,10 @@ export const uploadImage = async (
     }
 
     const detected = detectImageType(buffer);
-    const ext = mime ? (EXT_BY_MIME[mime] ?? detected.ext) : detected.ext;
-    const contentType = mime ?? detected.contentType;
+    const rawExt = mime ? (EXT_BY_MIME[mime] ?? detected.ext) : detected.ext;
+    const converted = await toWebp(buffer, rawExt);
 
-    return await putObject(buffer, options, ext, contentType);
+    return await putObject(converted.buffer, options, converted.ext, converted.contentType);
   } catch (error) {
     console.error('Error uploading base64 to R2:', error);
     throw new Error(
@@ -213,8 +226,9 @@ export const uploadImageFromBuffer = async (
       throw new Error('El buffer de la imagen está vacío');
     }
 
-    const { ext, contentType } = detectImageType(buffer);
-    return await putObject(buffer, options, ext, contentType);
+    const { ext } = detectImageType(buffer);
+    const converted = await toWebp(buffer, ext);
+    return await putObject(converted.buffer, options, converted.ext, converted.contentType);
   } catch (error) {
     console.error('Error in uploadImageFromBuffer (R2):', error);
     throw new Error(
