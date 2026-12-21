@@ -1,4 +1,4 @@
-FROM node:20.19.6-alpine
+FROM node:24.24.0-alpine
 
 RUN apk add --no-cache tzdata
 ENV TZ=America/Costa_Rica
