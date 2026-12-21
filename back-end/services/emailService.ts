@@ -132,6 +132,14 @@ class EmailService {
         fr: 'Joyeux anniversaire! - PlaquitasCR',
         zh: '生日快乐！ - PlaquitasCR',
       },
+      'admin-new-user': {
+        en: 'New User Registered - PlaquitasCR',
+        es: 'Nuevo usuario registrado - PlaquitasCR',
+      },
+      'admin-new-pet': {
+        en: 'New Pet Registered - PlaquitasCR',
+        es: 'Nueva mascota registrada - PlaquitasCR',
+      },
     };
 
     return (
@@ -377,6 +385,70 @@ class EmailService {
         instagramUrl:
           process.env.INSTAGRAM_URL || 'https://www.instagram.com/plaquitas_cr',
         instagramUsername: process.env.INSTAGRAM_USERNAME || '@plaquitas_cr',
+        supportEmail: process.env.SUPPORT_EMAIL || 'support@plaquitascr.com',
+      },
+    });
+  }
+
+  async sendAdminNewPetEmail(
+    adminEmail: string,
+    context: {
+      petName: string;
+      breed: string;
+      memberPetId: string;
+      ownerName: string;
+      ownerEmail: string;
+    },
+    lang: string = 'es'
+  ): Promise<boolean> {
+    const dashboardUrl = `${process.env.FRONTEND_URL || 'https://plaquitascr.com'}/dashboard/admin/users`;
+    return this.sendEmail({
+      to: adminEmail,
+      subject: this.getSubject('admin-new-pet', lang),
+      template: 'admin-new-pet',
+      lang,
+      context: {
+        ...context,
+        dashboardUrl,
+        registrationDate: new Date().toLocaleString('es-CR', {
+          timeZone: 'America/Costa_Rica',
+          dateStyle: 'full',
+          timeStyle: 'short',
+        }),
+        year: new Date().getFullYear(),
+        companyName: 'PlaquitasCR',
+        logoUrl: process.env.LOGO_URL || 'https://plaquitascr.com/assets/images/plaquitascr.png',
+        supportEmail: process.env.SUPPORT_EMAIL || 'support@plaquitascr.com',
+      },
+    });
+  }
+
+  async sendAdminNewUserEmail(
+    adminEmail: string,
+    context: {
+      userName: string;
+      userEmail: string;
+      memberId: string;
+    },
+    lang: string = 'es'
+  ): Promise<boolean> {
+    const dashboardUrl = `${process.env.FRONTEND_URL || 'https://plaquitascr.com'}/dashboard/admin/users`;
+    return this.sendEmail({
+      to: adminEmail,
+      subject: this.getSubject('admin-new-user', lang),
+      template: 'admin-new-user',
+      lang,
+      context: {
+        ...context,
+        dashboardUrl,
+        registrationDate: new Date().toLocaleString('es-CR', {
+          timeZone: 'America/Costa_Rica',
+          dateStyle: 'full',
+          timeStyle: 'short',
+        }),
+        year: new Date().getFullYear(),
+        companyName: 'PlaquitasCR',
+        logoUrl: process.env.LOGO_URL || 'https://plaquitascr.com/assets/images/plaquitascr.png',
         supportEmail: process.env.SUPPORT_EMAIL || 'support@plaquitascr.com',
       },
     });

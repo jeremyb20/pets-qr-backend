@@ -8,6 +8,7 @@ import 'dotenv/config';
 import { IUser } from '../interfaces/IUser';
 import { IPetTagOrder } from '../types/pet-tag.types';
 import { ROLES } from '../middlewares/authMiddleware';
+import EmailService from './emailService';
 
 export class AdminNotificationService {
   /**
@@ -31,6 +32,8 @@ export class AdminNotificationService {
 
       const title = '¡Nueva mascota registrada! 🐾';
       const body = `El usuario con el correo: ${userData?.email || 'N/A'} ha registrado una mascota con el nombre de: ${petData.petName}`;
+
+      const emailService = EmailService.getInstance();
 
       const notificationData = {
         type: 'pet_registration',
@@ -72,6 +75,15 @@ export class AdminNotificationService {
         });
 
         await notification.save();
+
+        const ownerEmail: string = userData?.email ?? 'N/A';
+        await emailService.sendAdminNewPetEmail(admin.email, {
+          petName: petData.petName,
+          breed: petData.breed ?? 'N/A',
+          memberPetId: petData.memberPetId.toString(),
+          ownerName: petData.ownerPetName || ownerEmail,
+          ownerEmail,
+        });
       }
 
       console.log(`Notificación enviada a ${admins.length} admin(s)`);
@@ -105,6 +117,8 @@ export class AdminNotificationService {
         timestamp: new Date().toISOString(),
         actionUrl: '/dashboard/admin/users/', // URL para ver la mascota
       };
+      const emailService = EmailService.getInstance();
+
       for (const admin of admins) {
         await notificationController.sendPushNotification(
           admin._id as Types.ObjectId,
@@ -114,12 +128,11 @@ export class AdminNotificationService {
             type: 'alert',
             data: notificationData,
             icon: admin.profile.photoProfile || process.env.LOGO_URL,
-            targetDevices: ['all'], // Enviar a todos los dispositivos del admin
+            targetDevices: ['all'],
             image: process.env.LOGO_URL,
           }
         );
 
-        // Guardar en base de datos
         const notification = new Notification({
           user: admin._id,
           title: title.trim(),
@@ -133,6 +146,12 @@ export class AdminNotificationService {
         });
 
         await notification.save();
+
+        await emailService.sendAdminNewUserEmail(admin.email, {
+          userName: userData.profile.name || 'N/A',
+          userEmail: userData.email,
+          memberId: userData.memberId,
+        });
       }
     } catch (error) {
       console.error('❌ Error notificando nuevo usuario:', error);
