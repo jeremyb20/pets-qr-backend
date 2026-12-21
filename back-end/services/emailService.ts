@@ -418,6 +418,11 @@ class EmailService {
         year: new Date().getFullYear(),
         companyName: 'PlaquitasCR',
         logoUrl: process.env.LOGO_URL || 'https://plaquitascr.com/assets/images/plaquitascr.png',
+        phoneNumber: process.env.PHONE_NUMBER || '+50670160434',
+        facebookUrl: process.env.FACEBOOK_URL || 'https://www.facebook.com/profile.php?id=100064041162056',
+        facebookUsername: process.env.FACEBOOK_USERNAME || '@PlaquitasCR',
+        instagramUrl: process.env.INSTAGRAM_URL || 'https://www.instagram.com/plaquitas_cr',
+        instagramUsername: process.env.INSTAGRAM_USERNAME || '@plaquitas_cr',
         supportEmail: process.env.SUPPORT_EMAIL || 'support@plaquitascr.com',
       },
     });
@@ -449,6 +454,11 @@ class EmailService {
         year: new Date().getFullYear(),
         companyName: 'PlaquitasCR',
         logoUrl: process.env.LOGO_URL || 'https://plaquitascr.com/assets/images/plaquitascr.png',
+        phoneNumber: process.env.PHONE_NUMBER || '+50670160434',
+        facebookUrl: process.env.FACEBOOK_URL || 'https://www.facebook.com/profile.php?id=100064041162056',
+        facebookUsername: process.env.FACEBOOK_USERNAME || '@PlaquitasCR',
+        instagramUrl: process.env.INSTAGRAM_URL || 'https://www.instagram.com/plaquitas_cr',
+        instagramUsername: process.env.INSTAGRAM_USERNAME || '@plaquitas_cr',
         supportEmail: process.env.SUPPORT_EMAIL || 'support@plaquitascr.com',
       },
     });
