@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { deleteImage } from '../../services/r2';
+import { deleteImage, uploadImageFromBuffer } from '../../services/r2';
 import User from '../../models/User.model';
-import Pet from '../../models/Pet.model';
+import Pet, { DefaultPermissions } from '../../models/Pet.model';
 import { cacheService } from '../../config/redis';
 import 'dotenv/config';
 import {
@@ -1109,6 +1109,89 @@ const adminCtl: AdminController = {
         success: false,
         message: 'Error forcing birthday check',
       });
+    }
+  },
+
+  addPetForAdmin: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { petData, userId } = req.body;
+
+      if (!petData || !userId) {
+        res.status(400).json({ success: false, message: 'petData and userId are required' });
+        return;
+      }
+
+      const parsedPetData = typeof petData === 'string' ? JSON.parse(petData) : petData;
+
+      if (!parsedPetData.petName || !parsedPetData.breed || !parsedPetData.genderSelected) {
+        res.status(400).json({ success: false, message: 'petName, breed and genderSelected are required' });
+        return;
+      }
+
+      const existingUser = await User.findById(userId);
+      if (!existingUser) {
+        res.status(404).json({ success: false, message: 'User not found' });
+        return;
+      }
+
+      const generateMemberId = async (): Promise<string> => {
+        let memberId: string;
+        let isUnique = false;
+        let attempts = 0;
+        while (!isUnique && attempts < 100) {
+          memberId = Math.floor(100000 + Math.random() * 900000).toString();
+          const existing = await Pet.findOne({ memberPetId: memberId });
+          if (!existing) isUnique = true;
+          attempts++;
+        }
+        if (!isUnique) throw new Error('Could not generate unique memberPetId');
+        return memberId!;
+      };
+
+      const memberPetId = await generateMemberId();
+
+      let petPhotoUrl = null;
+      let petPhotoId = null;
+      if (req.file) {
+        try {
+          const result = await uploadImageFromBuffer(req.file.buffer, { folder: 'mascotas_cr' });
+          petPhotoUrl = result.imageUrl;
+          petPhotoId = result.imageId;
+        } catch (uploadError) {
+          console.error('Error uploading pet photo:', uploadError);
+        }
+      }
+
+      const newPet = new Pet({
+        owner: existingUser._id,
+        memberPetId,
+        petName: parsedPetData.petName,
+        breed: parsedPetData.breed,
+        genderSelected: parsedPetData.genderSelected,
+        birthDate: parsedPetData.birthDate || null,
+        weight: parsedPetData.weight || null,
+        favoriteActivities: parsedPetData.favoriteActivities || null,
+        healthAndRequirements: parsedPetData.healthAndRequirements || null,
+        phone: existingUser.profile?.phone,
+        ownerPetName: existingUser.profile?.name,
+        petStatus: 'active',
+        ...(petPhotoUrl && { photo: petPhotoUrl, photo_id: petPhotoId }),
+        permissions: DefaultPermissions,
+        medicalRecord: { vaccines: [], deworming: [], datesOfMedicalVisits: [] },
+      });
+
+      const savedPet = await newPet.save();
+      existingUser.pets.push(savedPet._id);
+      await existingUser.save();
+
+      res.status(201).json({
+        success: true,
+        message: 'Pet added successfully',
+        payload: { petId: savedPet._id, memberPetId },
+      });
+    } catch (error) {
+      console.error('Error in addPetForAdmin:', error);
+      res.status(500).json({ success: false, message: 'An error occurred while adding the pet' });
     }
   },
 };

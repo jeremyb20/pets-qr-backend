@@ -4,7 +4,10 @@ import adminProductCtl from '../controllers/admin/admin-products.controller';
 import qrCodeController from '../controllers/qrcode.controller';
 import verification from '../middlewares/config-legacy';
 import { isAdmin } from '../middlewares/roleMiddlewares';
-import { uploadImages } from '../middlewares/uploadMiddleware';
+import {
+  uploadImages,
+  uploadSingleImage,
+} from '../middlewares/uploadMiddleware';
 import { authenticateToken } from '../middlewares/authMiddleware';
 import adminSeoCtrl from '../controllers/admin/admin-seo.controller';
 import promotionController from '../controllers/admin/admin-promotion.controller';
@@ -281,6 +284,14 @@ router.delete(
   authenticateToken,
   isAdmin,
   adminVeterinaryCtl.deleteVeterinary
+);
+
+router.post(
+  '/addPetForAdmin',
+  authenticateToken,
+  isAdmin,
+  uploadSingleImage,
+  adminCtl.addPetForAdmin
 );
 
 export default router;

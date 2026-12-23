@@ -113,4 +113,5 @@ export interface AdminController {
     next?: NextFunction
   ): Promise<void>;
   forceBirthdayCheck(req: Request, res: Response): Promise<void>;
+  addPetForAdmin(req: Request, res: Response): Promise<void>;
 }
