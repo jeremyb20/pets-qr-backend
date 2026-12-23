@@ -125,7 +125,7 @@ const adminCtl: AdminController = {
           .populate({
             path: 'pets',
             select:
-              'petName memberPetId phone photo birthDate ownerPetName petStatus petStatusReport petViewCounter photo_id isDigitalIdentificationActive permissions weight genderSelected breed favoriteActivities healthAndRequirements address phoneVeterinarian veterinarianContact',
+              'petName memberPetId phone photo birthDate ownerPetName petStatus petStatusReport petViewCounter photo_id isDigitalIdentificationActive permissions weight genderSelected breed favoriteActivities healthAndRequirements address phoneVeterinarian veterinarianContact createdAt updatedAt',
           })
           .skip(skip)
           .limit(limitNum)
@@ -158,8 +158,8 @@ const adminCtl: AdminController = {
                 !!pet.isDigitalIdentificationActive,
               permissions: pet.permissions,
               petStatusReport: pet.petStatusReport,
-              createdAt: item.createdAt,
-              updatedAt: item.updatedAt,
+              createdAt: pet.createdAt,
+              updatedAt: pet.updatedAt,
               weight: pet.weight || null,
               genderSelected: pet.genderSelected || null,
               breed: pet.breed || null,
@@ -1117,14 +1117,26 @@ const adminCtl: AdminController = {
       const { petData, userId } = req.body;
 
       if (!petData || !userId) {
-        res.status(400).json({ success: false, message: 'petData and userId are required' });
+        res
+          .status(400)
+          .json({ success: false, message: 'petData and userId are required' });
         return;
       }
 
-      const parsedPetData = typeof petData === 'string' ? JSON.parse(petData) : petData;
+      const parsedPetData =
+        typeof petData === 'string' ? JSON.parse(petData) : petData;
 
-      if (!parsedPetData.petName || !parsedPetData.breed || !parsedPetData.genderSelected) {
-        res.status(400).json({ success: false, message: 'petName, breed and genderSelected are required' });
+      if (
+        !parsedPetData.petName ||
+        !parsedPetData.breed ||
+        !parsedPetData.genderSelected
+      ) {
+        res
+          .status(400)
+          .json({
+            success: false,
+            message: 'petName, breed and genderSelected are required',
+          });
         return;
       }
 
@@ -1154,7 +1166,9 @@ const adminCtl: AdminController = {
       let petPhotoId = null;
       if (req.file) {
         try {
-          const result = await uploadImageFromBuffer(req.file.buffer, { folder: 'mascotas_cr' });
+          const result = await uploadImageFromBuffer(req.file.buffer, {
+            folder: 'mascotas_cr',
+          });
           petPhotoUrl = result.imageUrl;
           petPhotoId = result.imageId;
         } catch (uploadError) {
@@ -1177,7 +1191,11 @@ const adminCtl: AdminController = {
         petStatus: 'active',
         ...(petPhotoUrl && { photo: petPhotoUrl, photo_id: petPhotoId }),
         permissions: DefaultPermissions,
-        medicalRecord: { vaccines: [], deworming: [], datesOfMedicalVisits: [] },
+        medicalRecord: {
+          vaccines: [],
+          deworming: [],
+          datesOfMedicalVisits: [],
+        },
       });
 
       const savedPet = await newPet.save();
@@ -1191,7 +1209,12 @@ const adminCtl: AdminController = {
       });
     } catch (error) {
       console.error('Error in addPetForAdmin:', error);
-      res.status(500).json({ success: false, message: 'An error occurred while adding the pet' });
+      res
+        .status(500)
+        .json({
+          success: false,
+          message: 'An error occurred while adding the pet',
+        });
     }
   },
 };
